@@ -12,7 +12,7 @@ USER spring:spring
 COPY target/*.jar app.jar
 
 # Exponer el puerto definido en application.properties
-EXPOSE 8010
+EXPOSE 8080
 
 # Comando para ejecutar el microservicio
 ENTRYPOINT ["java", "-jar", "app.jar"]
