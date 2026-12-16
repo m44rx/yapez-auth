@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<ruleset name="yapez-auth"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+    <description>Reglas PMD para yapez-auth</description>
+
+    <rule ref="category/java/bestpractices.xml"/>
+    <rule ref="category/java/codestyle.xml">
+        <!-- Reglas de estilo demasiado opinadas para el estilo Spring/Java moderno -->
+        <exclude name="AtLeastOneConstructor"/>
+        <exclude name="LocalVariableCouldBeFinal"/>
+        <exclude name="LongVariable"/>
+        <exclude name="MethodArgumentCouldBeFinal"/>
+        <exclude name="OnlyOneReturn"/>
+        <exclude name="UseUnderscoresInNumericLiterals"/>
+    </rule>
+    <rule ref="category/java/design.xml">
+        <!-- Sin paquetes configurados, PMD descarta esta regla -->
+        <exclude name="LoosePackageCoupling"/>
+        <!-- La clase principal de Spring Boot no debe ser final ni tener constructor privado -->
+        <exclude name="UseUtilityClass"/>
+    </rule>
+    <rule ref="category/java/errorprone.xml"/>
+    <rule ref="category/java/multithreading.xml"/>
+    <rule ref="category/java/performance.xml"/>
+</ruleset>

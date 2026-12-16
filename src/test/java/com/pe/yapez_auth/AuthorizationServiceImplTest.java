@@ -2,6 +2,7 @@ package com.pe.yapez_auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
@@ -15,11 +16,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 
-import com.pe.yapez_auth.core.service.AuthtorizationServiceImpl;
+import com.pe.yapez_auth.core.service.AuthorizationServiceImpl;
 import com.pe.yapez_auth.domain.entity.TokenData;
 
 @ExtendWith(MockitoExtension.class)
-class AuthtorizationServiceImplTest {
+class AuthorizationServiceImplTest {
 
     @Mock
     private CacheManager cacheManager;
@@ -28,13 +29,11 @@ class AuthtorizationServiceImplTest {
     private Cache cache;
 
     @InjectMocks
-    private AuthtorizationServiceImpl authorizationService;
+    private AuthorizationServiceImpl authorizationService;
 
     @Test
     void generateAuthorizationToken_shouldGenerateTokenWithFutureExpiration() {
-        String key = "test-key";
-        
-        TokenData result = authorizationService.generateAuthorizationToken(key);
+        TokenData result = authorizationService.generateAuthorizationToken();
 
         assertThat(result).isNotNull();
         assertThat(result.getToken()).isNotBlank();
@@ -75,7 +74,7 @@ class AuthtorizationServiceImplTest {
         boolean result = authorizationService.isValid(bearerToken);
 
         assertThat(result).isTrue();
-        verify(cache).get(rawToken, TokenData.class); // Verificamos que buscó sin la palabra "Bearer "
+        verify(cache).get(rawToken, TokenData.class);
     }
 
     @Test
@@ -95,11 +94,49 @@ class AuthtorizationServiceImplTest {
     }
 
     @Test
+    void isValid_whenTokenIsNotInCache_shouldReturnFalse() {
+        when(cacheManager.getCache("tokens")).thenReturn(cache);
+        when(cache.get("unknown-token", TokenData.class)).thenReturn(null);
+
+        boolean result = authorizationService.isValid("unknown-token");
+
+        assertThat(result).isFalse();
+    }
+
+    @Test
+    void isValid_whenTokenDataHasNoPeriod_shouldReturnFalse() {
+        TokenData tokenData = TokenData.builder().token("token-without-period").build();
+
+        when(cacheManager.getCache("tokens")).thenReturn(cache);
+        when(cache.get("token-without-period", TokenData.class)).thenReturn(tokenData);
+
+        boolean result = authorizationService.isValid("token-without-period");
+
+        assertThat(result).isFalse();
+    }
+
+    @Test
     void isValid_whenCacheIsNotFound_shouldReturnFalse() {
         when(cacheManager.getCache("tokens")).thenReturn(null);
 
         boolean result = authorizationService.isValid("any-token");
 
         assertThat(result).isFalse();
+    }
+
+    @Test
+    void isValid_whenTokenIsNull_shouldReturnFalse() {
+        boolean result = authorizationService.isValid(null);
+
+        assertThat(result).isFalse();
+        verifyNoInteractions(cacheManager);
+    }
+
+    @Test
+    void isValid_whenTokenIsBlank_shouldReturnFalse() {
+        boolean result = authorizationService.isValid("   ");
+
+        assertThat(result).isFalse();
+        verifyNoInteractions(cacheManager);
     }
 }
