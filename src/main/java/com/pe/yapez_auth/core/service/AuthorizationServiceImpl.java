@@ -18,18 +18,20 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class AuthtorizationServiceImpl implements AuthorizationService {
+public class AuthorizationServiceImpl implements AuthorizationService {
+
+    private static final String BEARER_PREFIX = "Bearer ";
 
     private final CacheManager cacheManager;
 
     @CachePut(value = "tokens", key = "#result.token")
     @Override
-    public TokenData generateAuthorizationToken(String key) {
+    public TokenData generateAuthorizationToken() {
 
         String token = UUID.randomUUID().toString();
         Instant timeLimit = Instant.now().plus(1, ChronoUnit.HOURS);
 
-        log.info("Proceso: token genrado: {} - hasta {}", token, timeLimit);
+        log.info("Proceso: token generado: {} - hasta {}", token, timeLimit);
 
         return TokenData.builder()
                 .token(token)
@@ -40,15 +42,32 @@ public class AuthtorizationServiceImpl implements AuthorizationService {
 
     @Override
     public boolean isValid(String token) {
-        token = token.replace("Bearer ", "");
-        log.info("Verificacion: token: {}", token);
+        String rawToken = extractToken(token);
+        if (rawToken == null || rawToken.isBlank()) {
+            log.info("Verificacion: token invalido");
+            return false;
+        }
+
+        log.info("Verificacion: token: {}", rawToken);
         Cache cache = cacheManager.getCache("tokens");
         if (cache != null) {
-            TokenData tokenData = cache.get(token, TokenData.class);
-            return Objects.nonNull(tokenData) && tokenData.getPeriod().isAfter(Instant.now());
+            TokenData tokenData = cache.get(rawToken, TokenData.class);
+            return Objects.nonNull(tokenData)
+                    && Objects.nonNull(tokenData.getPeriod())
+                    && tokenData.getPeriod().isAfter(Instant.now());
         }
         log.info("Verificacion: token invalido");
         return false;
+    }
+
+    private String extractToken(String token) {
+        if (token == null) {
+            return null;
+        }
+        if (token.startsWith(BEARER_PREFIX)) {
+            return token.substring(BEARER_PREFIX.length()).trim();
+        }
+        return token.trim();
     }
 
 }

@@ -17,7 +17,7 @@ public class CacheConfig {
     @Bean
     public Caffeine<Object, Object> configCaffeine() {
         return Caffeine.newBuilder()
-                .maximumSize(10000)
+                .maximumSize(10_000)
                 .expireAfterWrite(1, TimeUnit.HOURS)
                 .recordStats(); // Para métricas
 

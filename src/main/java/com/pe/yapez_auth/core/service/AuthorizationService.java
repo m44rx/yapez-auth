@@ -4,7 +4,7 @@ import com.pe.yapez_auth.domain.entity.TokenData;
 
 public interface AuthorizationService {
 
-    TokenData generateAuthorizationToken(String key);
+    TokenData generateAuthorizationToken();
 
     boolean isValid(String token);
 
